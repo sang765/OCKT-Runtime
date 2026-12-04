@@ -1,0 +1,86 @@
+name: Build and publish runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: ABI to build
+        type: choice
+        required: true
+        default: all
+        options: [arm64, x86_64, all]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OPENCODE_VERSION: 2.4.4
+      NODE_VERSION: 22.18.0
+      BUN_VERSION: 1.2.21
+      PYTHON_VERSION: 3.11.18
+      PYTHON_RELEASE: 20261201
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install build tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zstd unzip binutils xz-utils file
+      - name: Cache pinned inputs
+        uses: actions/cache@v4
+        with:
+          path: runtime/.cache
+          key: runtime-v2.4.4-node22.18-bun1.2.21-python3.11.18-${{ inputs.abi }}
+      - name: Build runtime bundle
+        run: ./runtime/build-runtime.sh "${{ inputs.abi }}"
+      - name: Validate manifest and assets
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root=pathlib.Path('runtime/out')
+          m=json.loads((root/'manifest.json').read_text())
+          assert m['engineVersion']=='2.4.4'
+          assert m['artifacts']
+          for a in m['artifacts']:
+              p=root/a['abi']/f"rootfs-{a['abi']}.tar.zst"
+              assert p.is_file() and p.stat().st_size==a['sizeBytes']
+              assert len(a['sha256'])==64
+          for abi in ('arm64','x86_64'):
+              d=root/'native-libs'/abi
+              if d.exists():
+                  for name in ('libproot.so','libproot-loader.so','libtalloc.so','libandroid-shmem.so'):
+                      assert (d/name).is_file(), f'missing {abi}/{name}'
+          PY
+          find runtime/out -maxdepth 3 -type f -printf '%p %s bytes\n'
+      - name: Package native Android libraries
+        run: |
+          mkdir -p runtime/out/native-libs
+          (cd runtime/out/native-libs && zip -qr ../android-native-libs.zip arm64 x86_64)
+          cd runtime/out
+          sha256sum android-native-libs.zip > android-native-libs.zip.sha256
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-runtime-${{ inputs.abi }}
+          path: |
+            runtime/out/*/rootfs-*.tar.zst
+            runtime/out/manifest.json
+            runtime/out/native-libs/**
+            runtime/out/android-native-libs.zip
+            runtime/out/android-native-libs.zip.sha256
+          retention-days: 7
+      - name: Create immutable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="v${OPENCODE_VERSION}-r1"
+          gh release view "$tag" >/dev/null 2>&1 && { echo "release $tag already exists; refusing to mutate it"; exit 1; } || true
+          gh release create "$tag" \
+            runtime/out/manifest.json \
+            runtime/out/android-native-libs.zip \
+            runtime/out/android-native-libs.zip.sha256 \
+            runtime/out/arm64/rootfs-arm64.tar.zst \
+            runtime/out/x86_64/rootfs-x86_64.tar.zst \
+            --title "OpenCode Runtime v${OPENCODE_VERSION} r1" \
+            --notes "OpenCode v${OPENCODE_VERSION} Linux runtime for the Android client. SHA-256 values are in manifest.json. Source versions and hashes are pinned in this repository."
