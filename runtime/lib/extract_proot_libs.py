@@ -27,7 +27,7 @@ PINS = {
         "arch": "x86_64",
         "packages": {
             "proot": ("pool/main/p/proot/proot_5.1.107.104_x86_64.deb", "4d921259207f8eb12e454771de21591427233a8a06cdd1352a33673d658d0eef"),
-            "libtalloc": ("pool/main/libt/libtalloc/libtalloc_2.5.0_x86_64.deb", "b8c6d95f20075dc1f9ec6573575b2444e8d526e48d0e8d6d5cf4e071e6e06530"),
+            "libtalloc": ("pool/main/libt/libtalloc/libtalloc_2.5.0_x86_64.deb", "b8c6d95f20075dc1f9ec6573575b2444e8d6d5cf4e071e6e06530"),
             "libandroid-shmem": ("pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_x86_64.deb", "ffa9e4c87467b158b148d0ff92dda796aa038276c2075af3269cdcdb06f25797"),
         },
     },
