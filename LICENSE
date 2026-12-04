@@ -1,0 +1,4 @@
+This repository contains only release metadata and pointers to separately licensed runtime components.
+The runtime bundle's component licenses are distributed in its release assets under /usr/share/doc
+and /usr/share/licenses where available. OpenCode and its dependencies retain their respective
+licenses. No license to third-party binaries is granted by this metadata repository.
