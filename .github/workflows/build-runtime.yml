@@ -49,7 +49,7 @@ jobs:
           for abi in ('arm64','x86_64'):
               d=root/'native-libs'/abi
               if d.exists():
-                  for name in ('libproot.so','libproot-loader.so','libtalloc.so','libandroid-shmem.so'):
+                  for name in ('libproot.so','libproot-loader.so','libtalloc.so','libtalloc.so.2','libandroid-shmem.so'):
                       assert (d/name).is_file(), f'missing {abi}/{name}'
           PY
           find runtime/out -maxdepth 3 -type f -printf '%p %s bytes\n'
@@ -71,11 +71,15 @@ jobs:
             runtime/out/android-native-libs.zip.sha256
           retention-days: 7
       - name: Create immutable release
+        if: ${{ inputs.abi == 'all' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="v${OPENCODE_VERSION}-r1"
-          gh release view "$tag" >/dev/null 2>&1 && { echo "release $tag already exists; refusing to mutate it"; exit 1; } || true
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag already exists; refusing to mutate it"
+            exit 1
+          fi
           gh release create "$tag" \
             runtime/out/manifest.json \
             runtime/out/android-native-libs.zip \

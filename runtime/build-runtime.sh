@@ -197,12 +197,14 @@ build_abi() {
     cat > "$outdir/manifest-${abi}.json" <<JSON
 {
   "abi": "$abi",
-  "url": "https://github.com/sang765/OpenCode-Runtime/releases/download/v${OPENCODE_VERSION}-r1/rootfs-${abi}.tar.zst",
+  "url": "https://github.com/sang765/OCKT-Runtime/releases/download/v${OPENCODE_VERSION}-r1/rootfs-${abi}.tar.zst",
   "sha256": "$sha",
   "sizeBytes": $size,
   "installedBytes": $installed,
   "compression": "zstd",
   "enginePath": "/root/.opencode/bin/opencode",
+  "runtimeVersion": "v${OPENCODE_VERSION}-r1",
+  "engineVersion": "${OPENCODE_VERSION}",
   "tools": {
     "node": "$NODE_VERSION",
     "bun": "$BUN_VERSION",
@@ -264,7 +266,7 @@ manifest = {
     "manifestVersion": 1,
     "runtimeVersion": f"v{engine}-r1",
     "engineVersion": engine,
-    "baseUrl": f"https://github.com/sang765/OpenCode-Runtime/releases/download/v{engine}-r1",
+    "baseUrl": f"https://github.com/sang765/OCKT-Runtime/releases/download/v{engine}-r1",
     "artifacts": artifacts,
 }
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
