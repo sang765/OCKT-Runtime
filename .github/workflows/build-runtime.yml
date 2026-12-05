@@ -90,5 +90,5 @@ jobs:
             runtime/out/android-native-libs.zip.sha256 \
             runtime/out/arm64/rootfs-arm64.tar.zst \
             runtime/out/x86_64/rootfs-x86_64.tar.zst \
-            --title "OpenCode Runtime v${OPENCODE_VERSION} r1" \
+            --title "OpenCode Runtime v${OPENCODE_VERSION} r2" \
             --notes "r2: PRoot talloc SONAME patched for APK packaging. OpenCode v${OPENCODE_VERSION} Linux runtime for the Android client. SHA-256 values are in manifest.json. Source versions and hashes are pinned in this repository."
