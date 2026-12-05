@@ -47,11 +47,12 @@ jobs:
           assert m['baseUrl'].endswith('/v2.4.4-'+rev), m['baseUrl']
           assert m['artifacts']
           for a in m['artifacts']:
-              p=root/a['abi']/f"rootfs-{a['abi']}.tar.zst"
+              p=root/a['abi']/f"rootfs-{a['abi']}.tar.gz"
               assert p.is_file() and p.stat().st_size==a['sizeBytes']
               assert len(a['sha256'])==64 and a['engineVersion']=='2.4.4'
               assert a['runtimeVersion']=='v2.4.4-'+rev, a['runtimeVersion']
               assert a['url'].startswith(m['baseUrl'] + '/')
+              assert a['compression']=='gzip', a['compression']
           for abi in ('arm64','x86_64'):
               d=root/'native-libs'/abi
               if d.exists():
