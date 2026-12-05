@@ -71,7 +71,7 @@ jobs:
         with:
           name: opencode-runtime-${{ inputs.abi }}
           path: |
-            runtime/out/*/rootfs-*.tar.zst
+            runtime/out/*/rootfs-*.tar.gz
             runtime/out/manifest.json
             runtime/out/native-libs/**
             runtime/out/android-native-libs.zip
@@ -91,7 +91,7 @@ jobs:
             runtime/out/manifest.json \
             runtime/out/android-native-libs.zip \
             runtime/out/android-native-libs.zip.sha256 \
-            runtime/out/arm64/rootfs-arm64.tar.zst \
-            runtime/out/x86_64/rootfs-x86_64.tar.zst \
+            runtime/out/arm64/rootfs-arm64.tar.gz \
+            runtime/out/x86_64/rootfs-x86_64.tar.gz \
             --title "OpenCode Runtime v${OPENCODE_VERSION} ${RUNTIME_REVISION}" \
             --notes "r3: manifest URLs match the published revision and PRoot talloc SONAME is patched for APK packaging. OpenCode v${OPENCODE_VERSION} Linux runtime for the Android client. SHA-256 values are in manifest.json. Source versions and hashes are pinned in this repository."
