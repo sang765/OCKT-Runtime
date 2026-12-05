@@ -33,6 +33,7 @@ BUN_VERSION="${BUN_VERSION:-1.2.21}"
 PYTHON_VERSION="${PYTHON_VERSION:-3.11.18}"
 PYTHON_RELEASE="${PYTHON_RELEASE:-20261201}"
 UBUNTU_RELEASE="${UBUNTU_RELEASE:-24.04.3}"
+RUNTIME_REVISION="${RUNTIME_REVISION:-r3}"
 
 UBUNTU_BASE="https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release"
 NODE_BASE="https://nodejs.org/dist/v${NODE_VERSION}"
@@ -197,13 +198,13 @@ build_abi() {
     cat > "$outdir/manifest-${abi}.json" <<JSON
 {
   "abi": "$abi",
-  "url": "https://github.com/sang765/OCKT-Runtime/releases/download/v${OPENCODE_VERSION}-r1/rootfs-${abi}.tar.zst",
+  "url": "https://github.com/sang765/OCKT-Runtime/releases/download/v${OPENCODE_VERSION}-${RUNTIME_REVISION}/rootfs-${abi}.tar.zst",
   "sha256": "$sha",
   "sizeBytes": $size,
   "installedBytes": $installed,
   "compression": "zstd",
   "enginePath": "/root/.opencode/bin/opencode",
-  "runtimeVersion": "v${OPENCODE_VERSION}-r1",
+  "runtimeVersion": "v${OPENCODE_VERSION}-${RUNTIME_REVISION}",
   "engineVersion": "${OPENCODE_VERSION}",
   "tools": {
     "node": "$NODE_VERSION",
@@ -264,9 +265,9 @@ if not artifacts:
     raise SystemExit("no per-ABI runtime manifests were generated")
 manifest = {
     "manifestVersion": 1,
-    "runtimeVersion": f"v{engine}-r1",
+    "runtimeVersion": f"v{engine}-{RUNTIME_REVISION}",
     "engineVersion": engine,
-    "baseUrl": f"https://github.com/sang765/OCKT-Runtime/releases/download/v{engine}-r1",
+    "baseUrl": f"https://github.com/sang765/OCKT-Runtime/releases/download/v{engine}-{RUNTIME_REVISION}",
     "artifacts": artifacts,
 }
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
