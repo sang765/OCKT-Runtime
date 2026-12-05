@@ -37,12 +37,12 @@ jobs:
         run: ./runtime/build-runtime.sh "${{ inputs.abi }}"
       - name: Validate manifest and assets
         run: |
-          python3 - <<'PY'
-          import json, pathlib
+          python3 - "$RUNTIME_REVISION" <<'PY'
+          import json, pathlib, sys
           root=pathlib.Path('runtime/out')
           m=json.loads((root/'manifest.json').read_text())
           assert m['manifestVersion']==1 and m['engineVersion']=='2.4.4'
-          rev='${RUNTIME_REVISION}'
+          rev=sys.argv[1]
           assert m['runtimeVersion']=='v2.4.4-'+rev, m['runtimeVersion']
           assert m['baseUrl'].endswith('/v2.4.4-'+rev), m['baseUrl']
           assert m['artifacts']
@@ -50,7 +50,7 @@ jobs:
               p=root/a['abi']/f"rootfs-{a['abi']}.tar.zst"
               assert p.is_file() and p.stat().st_size==a['sizeBytes']
               assert len(a['sha256'])==64 and a['engineVersion']=='2.4.4'
-              assert a['runtimeVersion']=='v2.4.4-r1'
+              assert a['runtimeVersion']=='v2.4.4-'+rev, a['runtimeVersion']
               assert a['url'].startswith(m['baseUrl'] + '/')
           for abi in ('arm64','x86_64'):
               d=root/'native-libs'/abi
