@@ -40,16 +40,20 @@ jobs:
           import json, pathlib
           root=pathlib.Path('runtime/out')
           m=json.loads((root/'manifest.json').read_text())
-          assert m['engineVersion']=='2.4.4'
+          assert m['manifestVersion']==1 and m['engineVersion']=='2.4.4'
+          assert m['runtimeVersion']=='v2.4.4-r1'
+          assert m['baseUrl'].endswith('/v2.4.4-r1')
           assert m['artifacts']
           for a in m['artifacts']:
               p=root/a['abi']/f"rootfs-{a['abi']}.tar.zst"
               assert p.is_file() and p.stat().st_size==a['sizeBytes']
-              assert len(a['sha256'])==64
+              assert len(a['sha256'])==64 and a['engineVersion']=='2.4.4'
+              assert a['runtimeVersion']=='v2.4.4-r1'
+              assert a['url'].startswith(m['baseUrl'] + '/')
           for abi in ('arm64','x86_64'):
               d=root/'native-libs'/abi
               if d.exists():
-                  for name in ('libproot.so','libproot-loader.so','libtalloc.so','libtalloc.so.2','libandroid-shmem.so'):
+                  for name in ('libproot.so','libproot-loader.so','libtalloc.so','libandroid-shmem.so'):
                       assert (d/name).is_file(), f'missing {abi}/{name}'
           PY
           find runtime/out -maxdepth 3 -type f -printf '%p %s bytes\n'
@@ -75,7 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="v${OPENCODE_VERSION}-r1"
+          tag="v${OPENCODE_VERSION}-r2"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "release $tag already exists; refusing to mutate it"
             exit 1
@@ -87,4 +91,4 @@ jobs:
             runtime/out/arm64/rootfs-arm64.tar.zst \
             runtime/out/x86_64/rootfs-x86_64.tar.zst \
             --title "OpenCode Runtime v${OPENCODE_VERSION} r1" \
-            --notes "OpenCode v${OPENCODE_VERSION} Linux runtime for the Android client. SHA-256 values are in manifest.json. Source versions and hashes are pinned in this repository."
+            --notes "r2: PRoot talloc SONAME patched for APK packaging. OpenCode v${OPENCODE_VERSION} Linux runtime for the Android client. SHA-256 values are in manifest.json. Source versions and hashes are pinned in this repository."

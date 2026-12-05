@@ -9,6 +9,7 @@ import lzma
 import os
 import shutil
 import subprocess
+import sys
 import tarfile
 import urllib.request
 import zipfile
@@ -27,7 +28,7 @@ PINS = {
         "arch": "x86_64",
         "packages": {
             "proot": ("pool/main/p/proot/proot_5.1.107.104_x86_64.deb", "4d921259207f8eb12e454771de21591427233a8a06cdd1352a33673d658d0eef"),
-            "libtalloc": ("pool/main/libt/libtalloc/libtalloc_2.5.0_x86_64.deb", "b8c6d95f20075dc1f9ec6573575b2444e8d526e48e0d8d6d5cf4e071e6e06530"),
+            "libtalloc": ("pool/main/libt/libtalloc/libtalloc_2.5.0_x86_64.deb", "b8c6d95f20075dc1f9ec6573575b2444e8d526e48d0e8d6d5cf4e071e6e06530"),
             "libandroid-shmem": ("pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_x86_64.deb", "ffa9e4c87467b158b148d0ff92dda796aa038276c2075af3269cdcdb06f25797"),
         },
     },
@@ -86,6 +87,7 @@ def main() -> None:
         work = args.cache / f"extract-{args.abi}-{name}"
         if work.exists():
             shutil.rmtree(work)
+
         work.mkdir(parents=True)
         payload = deb_payload(deb, work)
         target = args.output / args.abi
@@ -114,10 +116,6 @@ def main() -> None:
             output = target / output_name
             output.write_bytes(data)
             output.chmod(0o755)
-            if name == "libtalloc" and output_name == "libtalloc.so":
-                soname = target / "libtalloc.so.2"
-                soname.write_bytes(data)
-                soname.chmod(0o755)
             found = True
             print(f"{args.abi}: {name} -> {output_name} ({output.stat().st_size} bytes)")
         tar.close()
@@ -127,6 +125,20 @@ def main() -> None:
         if not found:
             raise RuntimeError(f"expected native payload not found in {name} package")
         shutil.rmtree(work)
+
+    # Android's package manager only extracts files named *.so, so the versioned
+    # SONAME cannot survive in an APK. Rewrite both DT_NEEDED (in proot) and
+    # DT_SONAME (in libtalloc) to the unversioned name the APK can carry.
+    target = args.output / args.abi
+    for elf, old, new in (
+        (target / "libproot.so", "libtalloc.so.2", "libtalloc.so"),
+        (target / "libtalloc.so", "libtalloc.so.2", "libtalloc.so"),
+    ):
+        if elf.is_file():
+            subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("patch_dynstr.py")), str(elf), old, new],
+                check=True,
+            )
 
 
 if __name__ == "__main__":
