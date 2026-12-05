@@ -183,10 +183,11 @@ build_abi() {
     mkdir -p "$stage/root/workspace"
 
     # ---- pack --------------------------------------------------------------
-    local tarfile="$outdir/rootfs-${abi}.tar.zst"
+    local tarfile="$outdir/rootfs-${abi}.tar.gz"
     log "packing $abi rootfs"
-    tar -C "$stage" --numeric-owner --owner=0 --group=0 -cf - . \
-        | zstd -q -19 -T0 -o "$tarfile"
+    # gzip, not zstd: Android decodes gzip with the built-in GZIPInputStream.
+    # Both zstd-jni and aircompressor fail on Android (glibc native / Unsafe).
+    tar -C "$stage" --numeric-owner --owner=0 --group=0 -czf "$tarfile" .
 
     local sha size installed
     sha=$(sha256sum "$tarfile" | awk '{print $1}')
@@ -198,11 +199,11 @@ build_abi() {
     cat > "$outdir/manifest-${abi}.json" <<JSON
 {
   "abi": "$abi",
-  "url": "https://github.com/sang765/OCKT-Runtime/releases/download/v${OPENCODE_VERSION}-${RUNTIME_REVISION}/rootfs-${abi}.tar.zst",
+  "url": "https://github.com/sang765/OCKT-Runtime/releases/download/v${OPENCODE_VERSION}-${RUNTIME_REVISION}/rootfs-${abi}.tar.gz",
   "sha256": "$sha",
   "sizeBytes": $size,
   "installedBytes": $installed,
-  "compression": "zstd",
+  "compression": "gzip",
   "enginePath": "/root/.opencode/bin/opencode",
   "runtimeVersion": "v${OPENCODE_VERSION}-${RUNTIME_REVISION}",
   "engineVersion": "${OPENCODE_VERSION}",
