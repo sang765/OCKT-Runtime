@@ -256,18 +256,19 @@ main() {
     esac
 
     # ---- aggregate manifest ------------------------------------------------
-    python3 - "$OUT" "$OPENCODE_VERSION" <<'PY'
+    python3 - "$OUT" "$OPENCODE_VERSION" "$RUNTIME_REVISION" <<'PY'
 import json, pathlib, sys
 out = pathlib.Path(sys.argv[1])
 engine = sys.argv[2]
+revision = sys.argv[3]
 artifacts = [json.loads(p.read_text()) for p in sorted(out.glob("*/manifest-*.json"))]
 if not artifacts:
     raise SystemExit("no per-ABI runtime manifests were generated")
 manifest = {
     "manifestVersion": 1,
-    "runtimeVersion": f"v{engine}-{RUNTIME_REVISION}",
+    "runtimeVersion": f"v{engine}-{revision}",
     "engineVersion": engine,
-    "baseUrl": f"https://github.com/sang765/OCKT-Runtime/releases/download/v{engine}-{RUNTIME_REVISION}",
+    "baseUrl": f"https://github.com/sang765/OCKT-Runtime/releases/download/v{engine}-{revision}",
     "artifacts": artifacts,
 }
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
